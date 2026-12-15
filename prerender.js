@@ -17,7 +17,7 @@ const routes = ['/', '/commendations'];
   // We launch a headless browser
   console.log('Starting Prerender...')
   const browser = await puppeteer.launch({ 
-    headless: "new",
+    headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox'] 
   })
   const page = await browser.newPage()
