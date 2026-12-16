@@ -52,7 +52,7 @@ function Privacy() {
           content={
             <>
               <p>
-                Hyrul. SoT Tracker is a hobby project, no one requires anything of me. I only work with Freya, who handles the design aspects.
+                Hyrul. SoT Tracker is a hobby project, no one requires anything of me. I only work with Freya, who handles the visual design.
                 In GDPR terms I'm the one responsible for your data (the "controller"), so I'm also the one you talk to about it.
               </p>
               <p>Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
