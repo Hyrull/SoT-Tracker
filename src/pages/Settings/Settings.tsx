@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import externalLinkIcon from '/assets/img/icons/external_link.svg'
 import RatInfoModal from './Components/RatInfoModal'
 import { useToast } from '../../contexts/ToastContext'
+import { useUser } from '../../contexts/UserContext'
 import { refreshEmblems } from '../../services/emblems'
 import { updateRatToken } from '../../services/ratToken';
 import { deleteUser as deleteUserService } from '../../services/user'
@@ -13,35 +14,60 @@ const Settings: React.FC = () => {
   const [ratToken, setRatToken] = useState('')
   const [password, setPassword] = useState('')
   const [isRatModalOpen, setIsRatModalOpen] = useState(false)
+  const [busy, setBusy] = useState(false) // one flag for all three buttons, only one request at a time
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { token, logout } = useUser()
 
   const [showDeleteBox, setShowDeleteBox] = useState(false)
 
+  // nothing to do here without an account
+  if (!token) return <Navigate to='/login' replace />
+
   const handleUpdate = async () => {
-    const token = localStorage.getItem('token')
-    const { success, error } = await updateRatToken(ratToken, token)
-    if (success) showToast('Rat token updated successfully', 'success')
-    else showToast(error || 'Failed to update rat token', 'error')
+    const trimmedRat = ratToken.trim()
+    if (!trimmedRat) {
+      showToast('Please input your Rat token first.', 'error')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const { success, error } = await updateRatToken(trimmedRat, token)
+      if (success) {
+        setRatToken('')
+        showToast('Rat token updated successfully', 'success')
+      } else showToast(error || 'Failed to update rat token', 'error')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const refreshData = async () => {
-    const token = localStorage.getItem('token')
-    const { data, error } = await refreshEmblems(token, false)
-    if (data) showToast('Data successfully refreshed!', 'success')
-    else showToast(error || 'Failed to refresh data', 'error')
+    setBusy(true)
+    try {
+      const { data, error } = await refreshEmblems(token, false)
+      if (data) showToast('Data successfully refreshed!', 'success')
+      else showToast(error || 'Failed to refresh data', 'error')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const deleteUser = async () => {
-    const token = localStorage.getItem('token')
-    const { success, error } = await deleteUserService(password, token)
-    if (success) {
-      localStorage.removeItem('token')
-      showToast('Deletion successful.', 'success')
-      navigate('/')
-      window.location.reload()
-    } else {
-      showToast(error || 'Failed to delete your profile.', 'error')
+    setBusy(true)
+    try {
+      const { success, error } = await deleteUserService(password, token)
+      if (success) {
+        showToast('Deletion successful.', 'success')
+        // navigate first so the guard above doesn't bounce us to /login
+        navigate('/')
+        logout()
+      } else {
+        showToast(error || 'Failed to delete your profile.', 'error')
+      }
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -61,10 +87,11 @@ const Settings: React.FC = () => {
             </button>
         </label>
         <input
-          type="text"
+          type="password"
           id="ratToken"
           placeholder='Input your Rat token here...'
-          autoComplete='one-time-code'
+          autoComplete='off'
+          spellCheck={false}
           value={ratToken}
           onChange={(e) => setRatToken(e.target.value)}
         />
@@ -77,10 +104,10 @@ const Settings: React.FC = () => {
         <img src={externalLinkIcon} alt="External link" className="external-link-icon" />
         </a>
       </div>
-      <button onClick={handleUpdate}>
+      <button onClick={handleUpdate} disabled={busy}>
         Update Rat
       </button>
-      <button onClick={refreshData}>
+      <button onClick={refreshData} disabled={busy}>
         Refresh my commendations
       </button>
       <button className='delete-button' onClick={() => setShowDeleteBox(!showDeleteBox)}>
@@ -93,13 +120,13 @@ const Settings: React.FC = () => {
           <input
             type="password"
             id="password"
-            autoComplete='one-time-code'
+            autoComplete='off'
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
         </div>
-        <button className='delete-button' onClick={deleteUser}>
+        <button className='delete-button' onClick={deleteUser} disabled={busy}>
           Yes, delete
         </button>
       </div>
