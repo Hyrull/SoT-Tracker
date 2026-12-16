@@ -37,15 +37,19 @@ const Commendations = () => {
 
   // Resolve pinned items to full emblem objects
   const pinnedEmblems = useMemo(
-    () => resolvePinnedEmblems(pinned, emblems),
+    () => resolvePinnedEmblems(pinned, emblems).filter(emblem => emblem.image), // imageless ones aren't rendered, so don't count them
     [pinned, emblems]
   )
   
   // Fetch emblems and pinned items on mount
   useEffect(() => {
+    // if the token changes mid-request (logout while loading...), the old response must not land on the new state
+    let cancelled = false
+
     const getEmblems = async () => {
       setLoading(true)
       const { data, error } = await fetchEmblems(token, isDemo)
+      if (cancelled) return
       setEmblems(data)
       if (error) setError(error)
       else setError(null)
@@ -54,6 +58,7 @@ const Commendations = () => {
 
     const getPinned = async () => {
       const { data, error } = await fetchPinned(token)
+      if (cancelled) return
       setPinned(data)
       if (error) console.error('Error fetching pinned:', error)
     }
@@ -63,6 +68,10 @@ const Commendations = () => {
       getPinned()
     } else {
       setPinned([]) // logged out, don't keep the previous user's favorites around
+    }
+
+    return () => {
+      cancelled = true
     }
   }, [token, isDemo])
 
@@ -203,7 +212,7 @@ const handleTogglePin = async (emblem: Emblem, factionKey?: string, campaignKey?
 
   return (
     <section id="all-commendations">
-      <div className={`offset ${isSticky ? 'active' : ''} ...`} />
+      <div className={`offset ${isSticky ? 'active' : ''}`} />
       <FiltersBar
         hideCompleted={hideCompleted}
         toggleHideCompleted={toggleHideCompleted}

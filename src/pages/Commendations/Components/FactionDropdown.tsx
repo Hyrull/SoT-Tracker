@@ -15,7 +15,7 @@ const FactionDropdown = ({
   const matchesSearch = (emblem: Emblem) => {
     const searchLower = searchQuery.toLowerCase()
     return (
-      emblem.DisplayName.toLowerCase().includes(searchLower) ||
+      emblem.DisplayName?.toLowerCase().includes(searchLower) ||
       emblem.Description?.toLowerCase().includes(searchLower) ||
       // Note that "Description?" implies that it's an optional field - the data merge currently doesn't check if the user's commendation exists in the data. This is a workaround before I fix this!
       emblem.reward?.toLowerCase().includes(searchLower) ||
@@ -23,7 +23,8 @@ const FactionDropdown = ({
     )
   }
 
-  const mainEmblems = factionData.Emblems?.Emblems || [] // Access main emblems - sometimes emblems are nested in campaigns
+  // EmblemCard doesn't render emblems without an image, so don't count them either
+  const mainEmblems = (factionData.Emblems?.Emblems || []).filter(emblem => emblem.image) // Access main emblems - sometimes emblems are nested in campaigns
   const filteredMainEmblems = mainEmblems.filter(matchesSearch) // Applying the search filter
 
   // Campaigns handling
@@ -31,7 +32,7 @@ const FactionDropdown = ({
   const filteredCampaigns = campaigns.map(([campaignKey, campaign]) => ({
     key: campaignKey,
     title: campaign.Title,
-    emblems: (campaign.Emblems || []).filter(matchesSearch),
+    emblems: (campaign.Emblems || []).filter(emblem => emblem.image).filter(matchesSearch),
   }))
 
   // Calculating total and completed emblems
@@ -63,7 +64,7 @@ const FactionDropdown = ({
   // Using the Dropdown component, and nesting the EmblemCard component in it. Fun!
 
   if(totalEmblems == 0) {
-    return ''
+    return null
   } else {
       return (
         <Dropdown
@@ -117,7 +118,7 @@ const FactionDropdown = ({
             <div className="category">
               <ul>
                 {filteredMainEmblems
-                  .filter((emblem) => (!hideCompleted || !emblem.Completed) && matchesSearch(emblem))
+                  .filter((emblem) => !hideCompleted || !emblem.Completed)
                   .map((emblem, index) => (
                     <EmblemCard 
                       key={`main-${index}`} 
