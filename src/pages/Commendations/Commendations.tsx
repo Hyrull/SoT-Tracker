@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, useDeferredValue } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { AllCommsData, Emblem, PinnedItem } from '../../types/types'
 import './Commendations.scss'
 import FiltersBar from './Components/FiltersBar'
@@ -18,18 +18,42 @@ import dropdownArrow from '/assets/img/icons/Unfold.svg'
 import pinnedLogo from '/assets/img/faction logos/Pinned_logo.webp'
 import pinnedBanner from '/assets/img/faction banners/Favorites_banner.webp'
 
+const FILTERS_KEY = 'commendationFilters'
+const REFRESH_COOLDOWN = 60 * 1000 // the backend refuses a second refresh within 1 minute
 
+// remembers the two toggles between visits. localStorage can throw (private mode, blocked cookies...), so everything's wrapped
+const loadFilters = () => {
+  const filters = { hideCompleted: true, showRewards: true } // the defaults
+  try {
+    const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || '{}')
+    if (typeof saved.hideCompleted === 'boolean') filters.hideCompleted = saved.hideCompleted
+    if (typeof saved.showRewards === 'boolean') filters.showRewards = saved.showRewards
+  } catch {
+    // nothing saved / unreadable, defaults it is
+  }
+  return filters
+}
+
+const saveFilters = (hideCompleted: boolean, showRewards: boolean) => {
+  try {
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({ hideCompleted, showRewards }))
+  } catch {
+    // not worth bothering the user about, it just won't be remembered
+  }
+}
 
 const Commendations = () => {
   const [emblems, setEmblems] = useState<AllCommsData>({})
-  const [hideCompleted, setHideCompleted] = useState(true)
-  const [showRewards, setShowRewards] = useState(true)
+  const [hideCompleted, setHideCompleted] = useState(() => loadFilters().hideCompleted)
+  const [showRewards, setShowRewards] = useState(() => loadFilters().showRewards)
   const [searchQuery, setSearchQuery] = useState('')
   const deferredSearchQuery = useDeferredValue(searchQuery) // the input stays snappy, the card list catches up
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSticky, setIsSticky] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
+  const [refreshCooldownEnd, setRefreshCooldownEnd] = useState(0) // timestamp (ms), 0 = no cooldown. FiltersBar does the countdown
+  const navigate = useNavigate()
   const { token, refreshScore, logout } = useUser()
   const [pinned, setPinned] = useState<PinnedItem[]>([])
 
@@ -77,15 +101,27 @@ const Commendations = () => {
   }, [token, isDemo])
 
   const handleRefreshClick = async () => {
-    if (!token) return
+    if (!token || Date.now() < refreshCooldownEnd) return
 
     setRefreshing(true)
-    const { data, error } = await refreshEmblems(token, isDemo)
+    const { data, error, ratExpired, retryAfter } = await refreshEmblems(token, isDemo)
     if (data) {
       setEmblems(data)
+      setRefreshCooldownEnd(Date.now() + REFRESH_COOLDOWN)
       showToast('Data successfully refreshed!', 'success')
     } else if (error) {
-      showToast(error, 'error')
+      // the backend said "too soon" (e.g. refreshed on another page / before a reload): follow its clock
+      if (retryAfter) setRefreshCooldownEnd(Date.now() + retryAfter * 1000)
+
+      if (ratExpired) {
+        // refreshing again won't help, the RAT has to be replaced - take them straight to the instructions
+        showToast(error, 'error', 8000, {
+          label: 'Update my RAT',
+          onClick: () => navigate('/settings', { state: { openRatHelp: true } })
+        })
+      } else {
+        showToast(error, 'error')
+      }
     }
     setRefreshing(false)
     await refreshScore()
@@ -175,10 +211,12 @@ const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, 
 
   const toggleHideCompleted = () => {
     setHideCompleted(!hideCompleted)
+    saveFilters(!hideCompleted, showRewards)
   }
 
   const toggleShowRewards = () => {
     setShowRewards(!showRewards)
+    saveFilters(hideCompleted, !showRewards)
   }
 
   // Loading state
@@ -193,14 +231,15 @@ const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, 
         <h2>{error}</h2>
         {!token && <Link to="/login">Log in here</Link>}
         {token && (
-          <span
+          <button
+            type='button'
             className='relog-button'
             onClick={() => {
               logout()
             }}
           >
             Log in again
-          </span>
+          </button>
         )}
       </div>
     )
@@ -223,6 +262,7 @@ const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, 
         setSearchQuery={setSearchQuery}
         refreshData={handleRefreshClick}
         refreshing={refreshing}
+        refreshCooldownEnd={refreshCooldownEnd}
         isSticky={isSticky}
         isDemo={isDemo}      />
 
@@ -232,8 +272,8 @@ const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, 
           <Dropdown
             key="favorites"
             title={({ displayContent }) => (
-              <div className='faction-header favorites'>
-                <div className={`progress-bar favorites`}
+              <span className='faction-header favorites'>
+                <span className={`progress-bar favorites`}
                   style={{
                     width: `100%`,
                   }}
@@ -241,30 +281,30 @@ const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, 
                 <img
                   className='faction-icon'
                   src={pinnedLogo}
-                  alt={'pinned section icon'}
+                  alt=''
                 />
-                <div className='faction-info'>
-                  <div className='faction-text'>
-                    <h2>Favorites</h2>
-                    <h3>
+                <span className='faction-info'>
+                  <span className='faction-text'>
+                    <span className='faction-name'>Favorites</span>
+                    <span className='faction-count'>
                       {pinnedEmblems.length}{' '}
                       {pinnedEmblems.length === 1 ? 'commendation' : 'commendations'}
-                    </h3>
-                  </div>
-                </div>
-              <div>
+                    </span>
+                  </span>
+                </span>
+              <span>
                 <img
                   className='faction-banner'
                   src={pinnedBanner}
-                  alt={'favorites section banner'}
+                  alt=''
                   />
-              </div>
+              </span>
                 <img
                   src={dropdownArrow}
-                  alt="Dropdown arrow"
+                  alt=''
                   className={`arrow ${displayContent ? 'rotate' : ''}`}
                 />
-              </div>
+              </span>
             )}
             content={
               <div className="category">

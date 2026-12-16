@@ -43,7 +43,8 @@
     margin-top: 28px;
   }
 
-  span {
+  .relog-button {
+    border-radius: 0; // it's a <button> now, cancelling the default look
     margin: 2rem 25%;
     width: 40%;
     padding: 10px;
