@@ -61,6 +61,8 @@ const Commendations = () => {
     getEmblems()
     if (!isDemo) {
       getPinned()
+    } else {
+      setPinned([]) // logged out, don't keep the previous user's favorites around
     }
   }, [token, isDemo])
 
