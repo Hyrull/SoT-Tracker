@@ -4,6 +4,17 @@ import pinnedLogoActive from "/assets/img/icons/pinned-active.svg"
 import scoreIcon from "/assets/img/icons/icon-tier-4.svg"
 import './EmblemCard.scss'
 
+// These are not given from the backend yet, and one day I'll make it ask the backend for the score level -> # of points. One day.
+const SCORE_LEVELS: Record<number, number> = {
+  0: 0,
+  1: 5,
+  2: 10,
+  3: 25,
+  4: 50,
+  5: 75,
+  6: 100
+}
+
 const EmblemCard: React.FC<EmblemCardProps> = ({ 
   emblem, 
   showRewards,
@@ -31,19 +42,8 @@ const EmblemCard: React.FC<EmblemCardProps> = ({
   const value = emblem.Value || 0
   const threshold = emblem.Threshold || 0
 
-  // These are not given from the backend yet, and one day I'll make it ask the backend for the score level -> # of points. One day.
-  const SCORE_LEVELS: Record<number, number> = {
-    0: 0,
-    1: 5,
-    2: 10,
-    3: 25,
-    4: 50,
-    5: 75,
-    6: 100
-  }
-
   return (
-    <li className={`emblem-card ${completed ? 'completed' : ''} ${isPinned ? 'pinned' : ''}`} key={displayName}>
+    <li className={`emblem-card ${completed ? 'completed' : ''} ${isPinned ? 'pinned' : ''}`}>
       <img className="card-image" loading="lazy" referrerPolicy="no-referrer" src={emblem.image} alt={`Commendation picture for ${displayName}`} />
       <div className="card-content">
         <h4>{displayName}</h4>

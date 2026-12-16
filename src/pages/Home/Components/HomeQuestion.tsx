@@ -8,7 +8,7 @@ type HomeQuestionProps = {
 const HomeQuestion = ({ title, content }: HomeQuestionProps) => (
   <div className='home-question'>
     <h2>{title}</h2>
-    <p>{content}</p>
+    <div className='home-question-content'>{content}</div>
   </div>
 )
 

@@ -5,7 +5,7 @@ username: string
 success: boolean
 currentScore: number
 maximumScore: number
-percentage: string
+percentage: number
 }
 
 export async function getScore(token: string): Promise<ScoreData> {

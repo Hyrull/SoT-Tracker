@@ -21,7 +21,8 @@
     margin-bottom: 10px;
   }
 
-  p {
+  // a <div>, since content can already be a <p> and nesting those is invalid
+  .home-question-content, p {
     font-size: 1rem;
     line-height: 1.5rem;
     color: #EEE;
