@@ -26,6 +26,10 @@
   text-align: left;
   animation: fadeIn 0.2s ease-in-out;
 
+  &:focus {
+    outline: none; // the box itself only gets focused by the code (so Tab starts inside it), it's not a control
+  }
+
   h3 {
     margin-top: 0;
     margin-bottom: 12px;

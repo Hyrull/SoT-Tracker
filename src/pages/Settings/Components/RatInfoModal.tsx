@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import './RatInfoModal.scss'
 import externalLinkIcon from '/assets/img/icons/external_link.svg'
 
@@ -10,12 +10,64 @@ interface RatInfoModalProps {
 }
 
 const RatInfoModal: React.FC<RatInfoModalProps> = ({ isOpen, onClose }) => {
+  const modalRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose) // so the effect below doesn't restart (and steal the focus back) every time the parent re-renders
+  const titleId = useId()
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  // focus: in on open, kept inside while open, back to whatever opened it on close
+  useEffect(() => {
+    if (!isOpen) return
+
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    modalRef.current?.focus()
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current()
+        return
+      }
+      if (e.key !== 'Tab' || !modalRef.current) return
+
+      // Tab / Shift+Tab wrap around instead of leaving the modal
+      const focusable = modalRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+
+      if (e.shiftKey && (active === first || active === modalRef.current)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      previouslyFocused?.focus()
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   return (
     <div className="rat-modal-overlay" onClick={onClose}>
-      <div className="rat-modal" onClick={(e) => e.stopPropagation()}>
-        <h3>What is the RAT token?</h3>
+      <div
+        className="rat-modal"
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}>
+        <h3 id={titleId}>What is the RAT token?</h3>
         <p>
           Sea of Thieves stores a <strong>rat</strong> cookie that allows browsers to fetch your
           in-game progress and data directly from your Pirate Profile.
