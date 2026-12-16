@@ -57,6 +57,7 @@ export interface FiltersBarProps {
   setSearchQuery: (value: string) => void
   refreshData: () => void
   refreshing: boolean
+  refreshCooldownEnd: number // timestamp (ms) until which refreshing is blocked, 0 = free to refresh
   isSticky?: boolean
   isDemo: boolean
   onExpandChange?: (isExpanded: boolean) => void
