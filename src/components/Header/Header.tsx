@@ -43,7 +43,10 @@ function Header() {
     }
 
     checkHealth()
-    const interval = setInterval(checkHealth, 10 * 1000) // 10s
+    const interval = setInterval(() => {
+      if (document.hidden) return // nobody's looking at this tab, don't bother the server
+      checkHealth()
+    }, 30 * 1000) // 30s
 
     return () => {
       clearInterval(interval)
