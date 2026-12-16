@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import externalLinkIcon from '/assets/img/icons/external_link.svg'
 import RatInfoModal from './Components/RatInfoModal'
 import { useToast } from '../../contexts/ToastContext'
@@ -13,7 +13,9 @@ import './Settings.scss'
 const Settings: React.FC = () => {
   const [ratToken, setRatToken] = useState('')
   const [password, setPassword] = useState('')
-  const [isRatModalOpen, setIsRatModalOpen] = useState(false)
+  const location = useLocation()
+  // the "RAT expired" toast on the commendations page sends people here with the instructions already open
+  const [isRatModalOpen, setIsRatModalOpen] = useState(() => !!(location.state as { openRatHelp?: boolean } | null)?.openRatHelp)
   const [busy, setBusy] = useState(false) // one flag for all three buttons, only one request at a time
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -78,7 +80,7 @@ const Settings: React.FC = () => {
   }
 
   return (
-    <main>
+    <section className='form-page'>
       <h2>Settings</h2>
       <div className='form-group'>
         <label htmlFor="ratToken">
@@ -137,7 +139,7 @@ const Settings: React.FC = () => {
         </button>
       </div>
       <RatInfoModal isOpen={isRatModalOpen} onClose={() => setIsRatModalOpen(false)} />
-    </main>
+    </section>
   )
 }
 

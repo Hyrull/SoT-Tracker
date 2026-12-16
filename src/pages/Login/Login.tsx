@@ -36,7 +36,7 @@ const Login: React.FC = () => {
   }
 
 return (
-  <main>
+  <section className='form-page'>
     <h2>Log in</h2>
     <form onSubmit={handleSubmit}>
       <div className="form-group">
@@ -69,7 +69,7 @@ return (
     Don't have an account? You can{' '}
     <Link to="/signup" className="signup-link">sign up here</Link>
   </p>
-  </main>
+  </section>
 )
 }
 

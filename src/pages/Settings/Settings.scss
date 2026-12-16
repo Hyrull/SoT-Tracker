@@ -1,6 +1,6 @@
 @use './../../variables.scss' as *;
 
-main {
+.form-page {
   width: 1100px;
   max-width: 90%;
   margin: 25px 0px;
@@ -155,7 +155,7 @@ main {
 }
 
 @media (max-width: 767.98px) { 
-  main {
+  .form-page {
     width: 90%;
 
     .form-group {

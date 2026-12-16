@@ -44,7 +44,7 @@ const Signup: React.FC = () => {
   }
 
   return (
-    <main>
+    <section className='form-page'>
       <h2>Sign Up</h2>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
@@ -104,7 +104,7 @@ const Signup: React.FC = () => {
         </div>
         <button type="submit" disabled={submitting}>Sign Up</button>
       </form>
-    </main>
+    </section>
   )
 }
 
