@@ -14,8 +14,7 @@ function Header() {
   const apiUrl = 'https://backend.sot-tracker.com/api'
   const [backendOnline, setBackendOnline] = useState(true)
 
-  const handleLogout = (e: React.MouseEvent) => {
-    e.preventDefault()
+  const handleLogout = () => {
     logout()
     navigate('/')
   }
@@ -89,9 +88,9 @@ function Header() {
                 <NavLink data-itemprop='url' to='/settings'>
                   Settings
                 </NavLink>
-                <Link data-itemprop='url' to='/' onClick={handleLogout}>
+                <button type='button' className='logout-button' onClick={handleLogout}>
                   Log out
-                </Link>
+                </button>
                 </>
               ) : (
                 <NavLink data-itemprop='url' to='/login'>
@@ -104,8 +103,8 @@ function Header() {
             <div className="player-infos">
               <p className="nickname">{username}</p>
               {score.current !== 0 &&
-              <div className='score-display'>
-                <img src={scoreIcon} alt="Score icon" title="Your total score"/>
+              <div className='score-display' role='group' aria-label='Your total score' title='Your total score'>
+                <img src={scoreIcon} alt=""/>
                 <p>{score.current.toLocaleString()}</p>
               </div>
               }

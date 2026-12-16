@@ -11,6 +11,13 @@ li {
   align-items: center;
   }
 
+  .dropdown-heading {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    font: inherit; // it's only here for the document outline, the button styles everything
+  }
+
   .dropdown-header {
     border-radius: $global-border-radius;
     display: flex;
@@ -119,8 +126,11 @@ li {
           display: flex;
           flex-direction: row;
           
-          h2 {
+          // spans and not h2/h3: a button can't contain headings
+          .faction-name {
+            display: block;
             font-size: 1.5em;
+            font-weight: bold;
             text-align: center;
             margin-left: 12px;
             flex-grow: 0;
@@ -128,8 +138,10 @@ li {
             z-index: 2;
           }
     
-          h3 {
+          .faction-count {
+            display: block;
             font-size: 1.2em;
+            font-weight: bold;
             margin-top: 2px;
             margin-left: 35px;
 
@@ -166,7 +178,9 @@ li {
     grid-template-rows: 0fr;
     align-items: stretch; // the global "li *" centers, which would make the content slide from the middle
     min-width: 70%;
-    transition: grid-template-rows 0.5s ease, padding 0.5s ease, min-height 0.5s ease;
+    // hidden once the collapse is over (the 0.5s delay), so the pin buttons inside aren't focusable / read out while closed
+    visibility: hidden;
+    transition: grid-template-rows 0.5s ease, padding 0.5s ease, min-height 0.5s ease, visibility 0s linear 0.5s;
     padding: 0 20px;
     position: relative;
     // background-color: $grey-background;
@@ -175,6 +189,8 @@ li {
       min-height: 50px;
       grid-template-rows: 1fr;
       padding: 10px 20px;
+      visibility: visible;
+      transition: grid-template-rows 0.5s ease, padding 0.5s ease, min-height 0.5s ease, visibility 0s;
     }
 
     .dropdown-content {
@@ -251,12 +267,12 @@ li {
           .faction-text {
             display: block;
 
-            h2 {
+            .faction-name {
               font-size: 1.4em;
               margin: 0 12px;
             }
     
-            h3 {
+            .faction-count {
               font-size: 1.0em;
               margin: 0 12px;
             }

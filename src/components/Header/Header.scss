@@ -58,7 +58,7 @@ header {
         align-items: center;
         // margin-top: 20px;
         
-        a {
+        a, .logout-button {
           padding-left: 24px;
           font-size: 1.4rem;
           text-decoration: none;
@@ -72,6 +72,20 @@ header {
           &:hover {
             color: $main-links-hover-color;
           }
+        }
+
+        // the logout is an action, so it's a <button> - cancelling the default look so it matches the links
+        .logout-button {
+          background: none;
+          border: none;
+          border-radius: 0;
+          padding-top: 0;
+          padding-right: 0;
+          padding-bottom: 0;
+          font-family: inherit;
+          font-weight: 500; // same as the links (index.css)
+          line-height: inherit;
+          cursor: pointer;
         }
       }
       
@@ -168,7 +182,7 @@ header {
           width: 90%;
           gap: 8px;
           
-          a {
+          a, .logout-button {
             width: 100%;
             text-align: right;
             font-size: 1.5rem;
