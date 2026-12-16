@@ -2,6 +2,8 @@ import React from 'react'
 import './RatInfoModal.scss'
 import externalLinkIcon from '/assets/img/icons/external_link.svg'
 
+const isChromium = /Chrome|Chromium|Edg|Brave/i.test(navigator.userAgent) // doesn't change, no need to recompute
+
 interface RatInfoModalProps {
   isOpen: boolean
   onClose: () => void
@@ -9,11 +11,6 @@ interface RatInfoModalProps {
 
 const RatInfoModal: React.FC<RatInfoModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null
-
-  const isChromium = React.useMemo(
-  () => /Chrome|Chromium|Edg|Brave/i.test(navigator.userAgent),
-  []
-)
 
   return (
     <div className="rat-modal-overlay" onClick={onClose}>
