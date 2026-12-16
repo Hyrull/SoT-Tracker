@@ -10,6 +10,11 @@ function Dropdown({title, content, autoOpen} : DropdownProps) {
   const [hasOpened, setHasOpened] = useState(false)
   if (displayContent && !hasOpened) setHasOpened(true)
 
+  // e.g. an active search: open the dropdowns that have matches, otherwise the lazy content hides the results
+  useEffect(() => {
+    if (autoOpen) setDisplayContent(false)
+  }, [autoOpen])
+
   return (
   <li className="dropdown">
     <button 

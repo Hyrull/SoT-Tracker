@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useState, useCallback, useMemo, useDeferredValue } from 'react'
 import { Link } from 'react-router'
 import { AllCommsData, Emblem, PinnedItem } from '../../types/types'
 import './Commendations.scss'
@@ -25,6 +25,7 @@ const Commendations = () => {
   const [hideCompleted, setHideCompleted] = useState(true)
   const [showRewards, setShowRewards] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
+  const deferredSearchQuery = useDeferredValue(searchQuery) // the input stays snappy, the card list catches up
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isSticky, setIsSticky] = useState(false)
@@ -90,7 +91,7 @@ const Commendations = () => {
     await refreshScore()
   }
 
-const handleTogglePin = async (emblem: Emblem, factionKey?: string, campaignKey?: string) => {
+const handleTogglePin = useCallback(async (emblem: Emblem, factionKey?: string, campaignKey?: string) => {
   // Demo mode - local state only
   if (isDemo) {
     const isPinned = factionKey 
@@ -158,7 +159,7 @@ const handleTogglePin = async (emblem: Emblem, factionKey?: string, campaignKey?
       }
     }
   }
-}
+}, [isDemo, pinned, token, showToast])
 
   // Scroll handling for sticky header
   const handleScroll = useCallback(() => {
@@ -296,7 +297,7 @@ const handleTogglePin = async (emblem: Emblem, factionKey?: string, campaignKey?
               factionData={factionData}
               hideCompleted={hideCompleted}
               showRewards={showRewards}
-              searchQuery={searchQuery}
+              searchQuery={deferredSearchQuery}
               pinned={pinned}
               onTogglePin={handleTogglePin}
             />

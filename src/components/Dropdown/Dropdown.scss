@@ -161,20 +161,25 @@ li {
 
   .dropdown-box {
     overflow: hidden;
-    height: 0px;
+    // height can't be animated from 0 to auto, but grid rows can go 0fr -> 1fr
+    display: grid;
+    grid-template-rows: 0fr;
+    align-items: stretch; // the global "li *" centers, which would make the content slide from the middle
     min-width: 70%;
-    transition: max-height 0.5s ease, padding 0.5s ease, min-height 0.5s ease;
+    transition: grid-template-rows 0.5s ease, padding 0.5s ease, min-height 0.5s ease;
     padding: 0 20px;
     position: relative;
     // background-color: $grey-background;
-    
+
     &.visible {
       min-height: 50px;
-      height: auto;
+      grid-template-rows: 1fr;
       padding: 10px 20px;
     }
 
     .dropdown-content {
+      min-height: 0; // lets the grid row actually collapse to 0
+      overflow: hidden;
       font-family: 'Montserrat';
       font-size: 16px;
       opacity: 0;
