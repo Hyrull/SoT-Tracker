@@ -74,18 +74,20 @@ const EmblemCard: React.FC<EmblemCardProps> = ({
         className={`card-button-pin ${isPinned ? 'pinned' : ''}`}
         onClick={handlePinClick}
         title={isPinned ? 'Remove from favorites' : 'Add to favorites'}
+        aria-label={`Favorite: ${displayName}`} // same label in both states, aria-pressed tells which one it is
+        aria-pressed={!!isPinned}
       >
         <img
           className={isPinned ? 'active' : ''}
           src={isPinned ? pinnedLogoActive : pinnedLogo} 
-          alt={isPinned ? 'Unpin' : 'Pin'}
+          alt=''
         />
       </button>
       
       {emblem.scoreLevel && (
         <div className="card-score">
           <p>+{SCORE_LEVELS[emblem.scoreLevel]}</p>
-          <img src={scoreIcon} alt="Score"></img>
+          <img src={scoreIcon} alt=""></img>
         </div>
       )}
     </li>
