@@ -73,6 +73,9 @@
       height: 10px;
       border-radius: 50%;
       background: #555;
+      // it's a <button> now, cancelling the default look
+      padding: 0;
+      border: none;
       cursor: pointer;
       transition: background 0.3s;
 

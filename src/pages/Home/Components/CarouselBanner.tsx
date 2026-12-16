@@ -1,50 +1,35 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import "./CarouselBanner.scss"
 
-export default function CarouselBanner() {
-  const images = [
-    "/assets/img/carouselbannerpics/banner1.webp",
-    "/assets/img/carouselbannerpics/banner2.webp",
-    "/assets/img/carouselbannerpics/banner3.webp",
-  ]
+const images = [
+  "/assets/img/carouselbannerpics/banner1.webp",
+  "/assets/img/carouselbannerpics/banner2.webp",
+  "/assets/img/carouselbannerpics/banner3.webp",
+]
+const delay = 5000 // Carousel changes pic every 5s
 
+export default function CarouselBanner() {
   const [index, setIndex] = useState(0)
-  const intervalRef = useRef<number | null>(null)
-  const delay = 5000 // Carousel changes pic every 5s
+  const [paused, setPaused] = useState(false) // hovering / keyboard focus inside = someone's looking at it, don't swap the picture under them
 
   const next = () => setIndex((prev) => (prev + 1) % images.length)
   const prev = () => setIndex((prev) => (prev - 1 + images.length) % images.length)
 
-  const resetTimer = () => {
-    if (intervalRef.current) clearInterval(intervalRef.current)
-      intervalRef.current = window.setInterval(next, delay)
-  }
-
-  // Probably messy, but we need to make the buttons reset the implicit timer. Bad UX otherwise. Declaring it manually on each button's function
-  const handleNext = () => {
-    next()
-    resetTimer()
-  }
-
-  const handlePrev = () => {
-    prev()
-    resetTimer()
-  }
-
-  const handleDotClick = (i: number) => {
-    setIndex(i)
-    resetTimer()
-  }
-
+  // A timeout per picture instead of one interval: any index change (autoplay, arrows, dots) restarts the 5s by itself,
+  // which is what the old resetTimer() did by hand on every button
   useEffect(() => {
-    intervalRef.current = window.setInterval(next, delay)
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    }
-  }, [])
+    // people who asked their system for less motion don't get autoplay (the arrows and dots still work)
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timeout = window.setTimeout(() => setIndex((current) => (current + 1) % images.length), delay)
+    return () => clearTimeout(timeout)
+  }, [index, paused])
 
   return (
-    <div className="banner-carousel">
+    <div className="banner-carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}>
       <div className="carousel-container">
         {images.map((src, i) => (
           <img
@@ -55,7 +40,7 @@ export default function CarouselBanner() {
           />
         ))}
 
-        <button className="nav left" onClick={handlePrev} aria-label="Previous image">
+        <button className="nav left" onClick={prev} aria-label="Previous image">
           <svg viewBox="0 0 24 24">
             <path
               d="M15 18l-6-6 6-6"
@@ -67,7 +52,7 @@ export default function CarouselBanner() {
           </svg>
         </button>
 
-        <button className="nav right" onClick={handleNext} aria-label="Next image">
+        <button className="nav right" onClick={next} aria-label="Next image">
           <svg viewBox="0 0 24 24">
             <path
               d="M9 6l6 6-6 6"
@@ -82,10 +67,13 @@ export default function CarouselBanner() {
 
       <div className="dots">
         {images.map((_, i) => (
-          <span
+          <button
             key={i}
+            type="button"
             className={`dot ${i === index ? "active" : ""}`}
-            onClick={() => handleDotClick(i)}
+            onClick={() => setIndex(i)}
+            aria-label={`Show banner ${i + 1}`}
+            aria-current={i === index}
           />
         ))}
       </div>
