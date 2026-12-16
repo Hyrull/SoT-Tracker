@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 
 function Home() {
   return (
-    <div className='main' role='main'>
+    <div className='main'>
       <div className='homepage-carousel'>
         <h1>SoT Tracker - A commendations companion app, because the in-game menus are a mess</h1>
         <CarouselBanner/>
@@ -46,7 +46,7 @@ function Home() {
         content={
           <>
           See a couple screenshots on the carousel above or try browsing the <Link data-itemprop='url' to='/commendations'>Commendations</Link> page - 
-          even without making an account, you can browse a demo page with my own commendations from late November, 2025.
+          even without making an account, you can browse a demo page with my own commendations from December 2026.
           </>
         }
         />
@@ -72,8 +72,14 @@ function Home() {
           }
         />
         <HomeQuestion
-        title="I have feedback / more questions."
-        content="For bug reports, either send an issue on the repos above, or ping me on any Sea of Thieves Discord server I'm on (I'm on most). I'm @hyrul. Feel free to DM me any question or suggestion too."
+          title="I have feedback / more questions."
+          content={
+            <>
+              For bug reports, either send an issue on the repos above, or email{" "}
+              <a href="mailto:contact@sot-tracker.com">contact@sot-tracker.com</a>. Feel
+              free to DM me any question or suggestion too.
+            </>
+          }
         />
       </div>
     </div>
