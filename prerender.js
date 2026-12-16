@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer'
 
 // This whole script is run with npm run build
-// It creates static pages for the index and for /commendations so crawlers etc access it properly
+// It creates static pages for the index, /commendations and /privacy so crawlers etc access it properly
 // otherwise it thinks it's an empty page + console returns 404
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DIST_DIR = path.join(__dirname, 'dist')
 
 // static routes here
-const routes = ['/', '/commendations'];
+const routes = ['/', '/commendations', '/privacy'];
 
 (async () => {
   // We launch a headless browser

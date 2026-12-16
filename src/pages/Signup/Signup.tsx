@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { useToast } from '../../contexts/ToastContext'
 import { useUser } from '../../contexts/UserContext'
 import { signup as signupService } from '../../services/auth';
@@ -102,6 +102,11 @@ const Signup: React.FC = () => {
             required
           />
         </div>
+        {/* new tab so the half-filled form isn't lost */}
+        <p className="privacy-note">
+          There's no password recovery, so don't lose it. Here's{' '}
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer">exactly what I store and why</Link>.
+        </p>
         <button type="submit" disabled={submitting}>Sign Up</button>
       </form>
     </section>

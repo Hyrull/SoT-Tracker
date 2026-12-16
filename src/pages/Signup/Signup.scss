@@ -1,3 +1,30 @@
+@use './../../variables.scss' as *;
+
+// line above the Sign Up button, points to /privacy
+.form-page form .privacy-note {
+  width: 40%;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.3rem;
+  text-align: center;
+  color: #b5b5b5;
+
+  a {
+    color: $main-links-color;
+    text-decoration: underline;
+
+    &:hover {
+      color: $main-links-hover-color;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  .form-page form .privacy-note {
+    width: 80%;
+  }
+}
+
 .signup-container {
   width: 100%;
 

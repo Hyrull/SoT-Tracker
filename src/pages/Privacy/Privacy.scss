@@ -1,0 +1,86 @@
+@use './../../variables.scss' as *;
+
+.privacy-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+
+  .privacy-intro {
+    width: 90%;
+    max-width: 1000px;
+    margin-top: 40px;
+    text-align: center;
+
+    h1 {
+      font-size: 2.2rem;
+      color: #c1c1c7;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #c1c1c7;
+      line-height: 1.5rem;
+    }
+
+    .privacy-updated {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #8d8d94;
+    }
+  }
+
+  .privacy-content {
+    display: flex;
+    flex-direction: column;
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto 50px auto;
+    gap: 30px;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+
+    a {
+      color: $main-links-color;
+      text-decoration: underline;
+      &:hover {
+        color: $main-links-hover-color;
+      }
+    }
+
+    // global.scss resets every padding/margin, so lists and paragraphs need their own back
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 1.25rem;
+    }
+
+    p + p, p + ul, ul + p {
+      margin-top: 12px;
+    }
+
+    strong {
+      color: #fff;
+    }
+
+    code {
+      padding: 1px 6px;
+      border-radius: 3px;
+      background-color: $main-button-color;
+      font-size: 0.9em;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  .privacy-page {
+    .privacy-intro {
+      margin-top: 25px;
+
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+  }
+}
