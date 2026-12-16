@@ -12,15 +12,15 @@ footer {
     text-align: center;
 
       
-    &:hover {
-        color: $main-links-hover-color;
-      }
-    }
-
+    
     .privacy-link {
       color: $main-links-color;
       text-decoration: underline;
-
+      
+      &:hover {
+          color: $main-links-hover-color;
+      }
+    }
   }
     
     .code-link {
