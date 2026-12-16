@@ -53,7 +53,8 @@ export const fetchEmblems = async (token: string | null, isDemo: boolean): Promi
 }
 
 
-export const refreshEmblems = async (token: string | null, isDemo: boolean): Promise<{ data?: AllCommsData; error?: string }> => {
+// ratExpired: the update failed because the user's RAT is dead (not their login session). retryAfter: seconds left on the backend's refresh cooldown (429)
+export const refreshEmblems = async (token: string | null, isDemo: boolean): Promise<{ data?: AllCommsData; error?: string; ratExpired?: boolean; retryAfter?: number }> => {
   if (isDemo) return { error: 'Cannot refresh in demo mode.' }
   // Surely some smart ones will enable the sync button in the demo page to see what it'd do
 
@@ -71,13 +72,33 @@ export const refreshEmblems = async (token: string | null, isDemo: boolean): Pro
         throw new Error('The Sea of Thieves API is currently down. Try again later.')
       }
       let serverMessage = 'Failed to refresh data' // just a generic one, but supposedly will never be shown
+      let hasErrorKey = false
+      let hasMessageKey = false
       try {
         const errorData = await updateRes.json()
-        if (errorData.error) serverMessage = errorData.error
-        if (errorData.message) serverMessage = errorData.message
+        if (errorData.error) {
+          serverMessage = errorData.error
+          hasErrorKey = true
+        }
+        if (errorData.message) {
+          serverMessage = errorData.message
+          hasMessageKey = true
+        }
       } catch (e) {
         // response wasn't JSON, ignore
       }
+
+      // Both a dead RAT and a dead login session are a 401 here. The RAT one answers { error }, the auth middleware's answers { message } - that's the only difference for now
+      if (updateRes.status === 401 && hasErrorKey && !hasMessageKey) {
+        return { error: serverMessage, ratExpired: true }
+      }
+
+      // 429: "Please wait 37s before refreshing again." (the Retry-After header isn't readable from the browser through CORS)
+      if (updateRes.status === 429) {
+        const seconds = parseInt(serverMessage.match(/(\d+)\s*s/)?.[1] ?? '', 10)
+        return { error: serverMessage, retryAfter: seconds || 60 }
+      }
+
       throw new Error(serverMessage)
     }
 
