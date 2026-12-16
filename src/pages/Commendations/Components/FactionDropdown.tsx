@@ -74,8 +74,9 @@ const FactionDropdown = ({
         // FACTION HEADER
         title={({ displayContent }) => (
           <>
-          <div className='faction-header'>
-          <div className={`progress-bar ${sanitizeClass(factionNames[factionKey].name)}`}
+          {/* spans only: this ends up inside a <button> (see Dropdown), and the icons are decorative (the name is right next to them) */}
+          <span className='faction-header'>
+          <span className={`progress-bar ${sanitizeClass(factionNames[factionKey].name)}`}
                 style={{
                   width: `${(completedEmblems / totalEmblems) * 100}%`,
                 }}
@@ -83,29 +84,29 @@ const FactionDropdown = ({
             <img
               className='faction-icon'
               src={factionNames[factionKey].logo}
-              alt={`${factionNames[factionKey].name} icon`}
+              alt=''
               />
-              <div className='faction-info'>
-                <div className='faction-text'>
-                  <h2>{`${factionNames[factionKey].name}`}</h2>
-                  <h3>{`${completedEmblems}/${totalEmblems}${level ? ` (Level: ${level})` : ''}`}</h3>
-                </div>
+              <span className='faction-info'>
+                <span className='faction-text'>
+                  <span className='faction-name'>{`${factionNames[factionKey].name}`}</span>
+                  <span className='faction-count'>{`${completedEmblems}/${totalEmblems}${level ? ` (Level: ${level})` : ''}`}</span>
+                </span>
               {completedEmblems === totalEmblems && <img src={checkmark} alt='Completion checkmark' className='checkmark'/> }
-              </div>
-            <div>
+              </span>
+            <span>
               <img
                 className='faction-banner'
                 src={factionNames[factionKey].banner}
-                alt={`${factionNames[factionKey].name} banner`}
+                alt=''
                 />
-            </div>
+            </span>
 
             <img
               src={dropdownArrow}
-              alt="Dropdown arrow"
+              alt=''
               className={`arrow ${displayContent ? 'rotate' : ''}`}
             />
-          </div>
+          </span>
         </>
     )}
 
