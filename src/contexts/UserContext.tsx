@@ -56,6 +56,15 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
     }
   }, [token])
 
+  // keep tabs in sync: log in/out in one tab, the others follow
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === 'token') setToken(event.newValue)
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   const fetchScore = async (activeToken: string) => {
     try {
       setLoading(true)
