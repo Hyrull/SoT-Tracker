@@ -44,7 +44,7 @@ const EmblemCard: React.FC<EmblemCardProps> = ({
 
   return (
     <li className={`emblem-card ${completed ? 'completed' : ''} ${isPinned ? 'pinned' : ''}`} key={displayName}>
-      <img className="card-image" loading="lazy" src={emblem.image} alt={`Commendation picture for ${displayName}`} />
+      <img className="card-image" loading="lazy" referrerPolicy="no-referrer" src={emblem.image} alt={`Commendation picture for ${displayName}`} />
       <div className="card-content">
         <h4>{displayName}</h4>
         <p>{description}</p>
