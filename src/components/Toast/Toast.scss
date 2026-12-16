@@ -31,6 +31,27 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     font-size: 1.2rem;
   }
+
+  // toasts with a button need to be clickable (the rest of them are click-through)
+  &.has-action {
+    pointer-events: auto;
+  }
+
+  .toast-action {
+    margin: 0 0 0.75rem;
+    padding: 0.4rem 1.2rem;
+    font-size: 1rem;
+    color: white;
+    background-color: $main-button-color;
+    border: 0px solid $main-accent-color;
+    border-left: 3px solid $main-accent-color;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+
+    &:hover {
+      background-color: $main-accent-color;
+    }
+  }
 }
 
 

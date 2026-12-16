@@ -17,7 +17,7 @@ const Settings: React.FC = () => {
   const [busy, setBusy] = useState(false) // one flag for all three buttons, only one request at a time
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { token, logout } = useUser()
+  const { token, logout, refreshScore } = useUser()
 
   const [showDeleteBox, setShowDeleteBox] = useState(false)
 
@@ -36,7 +36,11 @@ const Settings: React.FC = () => {
       const { success, error } = await updateRatToken(trimmedRat, token)
       if (success) {
         setRatToken('')
-        showToast('Rat token updated successfully', 'success')
+        // the new rat is pointless until the data is refreshed with it, so offer it right there
+        showToast('Rat token updated successfully', 'success', 8000, {
+          label: 'Refresh my commendations',
+          onClick: refreshData
+        })
       } else showToast(error || 'Failed to update rat token', 'error')
     } finally {
       setBusy(false)
@@ -47,8 +51,10 @@ const Settings: React.FC = () => {
     setBusy(true)
     try {
       const { data, error } = await refreshEmblems(token, false)
-      if (data) showToast('Data successfully refreshed!', 'success')
-      else showToast(error || 'Failed to refresh data', 'error')
+      if (data) {
+        showToast('Data successfully refreshed!', 'success')
+        await refreshScore() // header score would be stale otherwise
+      } else showToast(error || 'Failed to refresh data', 'error')
     } finally {
       setBusy(false)
     }
