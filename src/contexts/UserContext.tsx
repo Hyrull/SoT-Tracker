@@ -4,7 +4,7 @@ import { getScore } from '../services/score'
 interface Score {
   current: number
   maximum: number
-  percentage: string
+  percentage: number
 }
 
 interface UserContextType {
@@ -20,20 +20,10 @@ interface UserContextType {
 const defaultScore: Score = {
   current: 0,
   maximum: 0,
-  percentage: '0'
+  percentage: 0
 }
 
-const defaultContext: UserContextType = {
-score: defaultScore,
-  username: '',
-  loading: true,
-  token: null,
-  refreshScore: async () => {},
-  login: () => {},
-  logout: () => {}
-}
-
-const UserContext = createContext<UserContextType>(defaultContext)
+const UserContext = createContext<UserContextType | undefined>(undefined)
 
 interface UserProviderProps {
   children: ReactNode

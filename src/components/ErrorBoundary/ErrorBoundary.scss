@@ -1,0 +1,31 @@
+@use './../../variables.scss' as *;
+
+.error-boundary {
+  margin: 10% auto;
+  max-width: 90%;
+  text-align: center;
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+  }
+
+  p {
+    margin-bottom: 1.5rem;
+  }
+
+  button {
+    padding: 12px 40px;
+    font-size: 16px;
+    color: white;
+    background-color: $main-button-color;
+    border: 0px solid $main-accent-color;
+    border-left: 3px solid $main-accent-color;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+
+    &:hover {
+      background-color: $main-accent-color;
+    }
+  }
+}

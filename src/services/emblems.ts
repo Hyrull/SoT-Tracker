@@ -8,8 +8,10 @@ export const fetchEmblems = async (token: string | null, isDemo: boolean): Promi
   try {
     if (isDemo) {
       const res = await fetch('/data/exampleData.json')
-      const data: AllCommsData = await res.json()
-      return { data }
+      if (!res.ok) return { data: {}, error: 'Could not load the demo data. Please try again later.' }
+      const demoData: AllCommsData | null = await res.json().catch(() => null) // not JSON = probably an HTML fallback page
+      if (!demoData) return { data: {}, error: 'Could not load the demo data. Please try again later.' }
+      return { data: demoData }
     }
 
     const response = await fetch(`${apiUrl}/data/emblems`, {
@@ -29,6 +31,19 @@ export const fetchEmblems = async (token: string | null, isDemo: boolean): Promi
     // Token invalid / expired
   return { data: {}, error: 'Your session has expired. Please log in again.' }
   }
+
+    if (!response.ok) {
+      // 404 / 500 etc. come with a { message } or { error } body - don't mistake it for commendation data
+      let serverMessage = 'Failed to load your commendations. Please try again later.'
+      try {
+        const errorData = await response.json()
+        if (errorData.error) serverMessage = errorData.error
+        if (errorData.message) serverMessage = errorData.message
+      } catch {
+        // response wasn't JSON, keep the generic message
+      }
+      return { data: {}, error: serverMessage }
+    }
 
     const data: AllCommsData = await response.json()
     return { data }
