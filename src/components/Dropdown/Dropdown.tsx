@@ -1,11 +1,15 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import './Dropdown.scss'
 
 import { DropdownProps } from "../../types/types"
 
-function Dropdown({title, content} : DropdownProps) {
+function Dropdown({title, content, autoOpen} : DropdownProps) {
 
   const [displayContent, setDisplayContent] = useState(false)
+  // content is only mounted after the first open (then it stays mounted so the close animation still plays)
+  const [hasOpened, setHasOpened] = useState(false)
+  if (displayContent && !hasOpened) setHasOpened(true)
+
   return (
   <li className="dropdown">
     <button 
@@ -16,11 +20,11 @@ function Dropdown({title, content} : DropdownProps) {
     </button>
     <div className={`dropdown-box ${displayContent ? 'visible' : ''}`}>
       <div className={`dropdown-content ${displayContent ? 'visible' : ''}`}>
-        {typeof content === 'string' ? (
+        {hasOpened && (typeof content === 'string' ? (
             <p>{content}</p>
           ) : (
             <>{content}</>
-          )}</div>
+          ))}</div>
     </div>
   </li>
   )

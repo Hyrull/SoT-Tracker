@@ -45,6 +45,7 @@ export interface AllCommsData {
 export interface DropdownProps {
   title: React.ReactNode | ((props: { displayContent: boolean }) => React.ReactNode);
   content: React.ReactNode | string;
+  autoOpen?: boolean; // opens the dropdown when it turns true (search active)
 }
 
 export interface FiltersBarProps {

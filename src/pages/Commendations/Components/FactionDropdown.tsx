@@ -69,7 +69,8 @@ const FactionDropdown = ({
       return (
         <Dropdown
         key={factionKey}
-        
+        autoOpen={searchQuery.trim() !== ''}
+
         // FACTION HEADER
         title={({ displayContent }) => (
           <>

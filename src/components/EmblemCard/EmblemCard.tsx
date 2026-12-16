@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { EmblemCardProps } from "../../types/types"
 import pinnedLogo from "/assets/img/icons/pinned.svg"
 import pinnedLogoActive from "/assets/img/icons/pinned-active.svg"
@@ -91,4 +92,4 @@ const EmblemCard: React.FC<EmblemCardProps> = ({
   )
 }
 
-export default EmblemCard;
+export default memo(EmblemCard); // memo so a search keystroke doesn't re-render every card
